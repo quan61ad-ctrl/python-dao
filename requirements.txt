@@ -1,0 +1,3 @@
+# Chỉ cần khi chạy với MySQL (driver kết nối, KHÔNG phải ORM).
+# Chạy demo bằng SQLite thì không cần cài gì cả.
+mysql-connector-python>=8.3
