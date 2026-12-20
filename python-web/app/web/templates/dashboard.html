@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Trang chủ{% endblock %}
+{% block content %}
+<h1>Quản lý Quan Store</h1>
+
+<section class="cards">
+  <a class="card" href="{{ url_for('list_items', resource='products') }}">
+    <span class="card-num">{{ stats.products }}</span><span>📦 Sản phẩm</span></a>
+  <a class="card" href="{{ url_for('list_items', resource='categories') }}">
+    <span class="card-num">{{ stats.categories }}</span><span>🗂️ Danh mục</span></a>
+  <a class="card" href="{{ url_for('list_items', resource='users') }}">
+    <span class="card-num">{{ stats.users }}</span><span>👤 Người dùng</span></a>
+  <a class="card" href="{{ url_for('list_items', resource='orders') }}">
+    <span class="card-num">{{ stats.orders }}</span><span>🧾 Đơn hàng</span></a>
+  <a class="card" href="{{ url_for('list_items', resource='order-items') }}">
+    <span class="card-num">{{ stats.order_items }}</span><span>📋 Chi tiết đơn</span></a>
+</section>
+
+<h2>Đơn hàng gần đây</h2>
+<table>
+  <thead><tr><th>ID</th><th>Mã đơn</th><th>Trạng thái</th><th>Khách hàng</th><th>Ngày tạo</th><th></th></tr></thead>
+  <tbody>
+    {% for order in recent_orders %}
+    <tr>
+      <td>{{ order.id }}</td><td>{{ order.code }}</td>
+      <td><span class="badge">{{ order.status }}</span></td>
+      <td>{{ order.user_id }}</td><td>{{ order.created_at or "" }}</td>
+      <td><a href="{{ url_for('order_detail', order_id=order.id) }}">Chi tiết</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">Chưa có đơn hàng nào.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if low_stock %}
+<h2>⚠️ Sản phẩm sắp hết hàng</h2>
+<table>
+  <thead><tr><th>Sản phẩm</th><th>Giá bán</th><th>Tồn kho</th></tr></thead>
+  <tbody>
+    {% for p in low_stock %}
+    <tr><td>{{ p.name }}</td><td>{{ p.price | money }}</td><td>{{ p.quantity }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Tạo đơn hàng{% endblock %}
+{% block content %}
+<h1>🛍️ Tạo đơn hàng</h1>
+<p>Chọn khách hàng, nhập số lượng cho sản phẩm muốn mua (để trống hoặc 0 nếu không mua),
+   rồi bấm tạo đơn. Tồn kho sẽ được trừ trong cùng một transaction.</p>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form">
+    <label><span>Khách hàng *</span>
+      <select name="user_id" required>
+        <option value="">— Chọn khách hàng —</option>
+        {% for user in users %}
+          <option value="{{ user.id }}">{{ user.id }} - {{ user.email }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label><span>Mã đơn</span>
+      <input type="text" name="code" value="{{ default_code }}">
+    </label>
+  </div>
+
+  <table>
+    <thead><tr><th>Sản phẩm</th><th>Giá bán</th><th>Tồn kho</th><th>Số lượng mua</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>{{ p.name }}</td><td>{{ p.price | money }}</td><td>{{ p.quantity }}</td>
+        <td><input type="number" name="qty_{{ p.id }}" min="0" max="{{ p.quantity }}"
+                   value="0" class="qty"></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">Không còn sản phẩm nào trong kho.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="form-actions">
+    <button class="btn primary" type="submit">🧾 Tạo đơn hàng</button>
+    <a class="btn" href="{{ url_for('list_items', resource='orders') }}">Xem đơn hàng</a>
+  </div>
+</form>
+{% endblock %}

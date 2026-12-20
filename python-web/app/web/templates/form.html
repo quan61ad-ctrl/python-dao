@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ "Sửa" if editing else "Thêm" }} {{ res.title | lower }}{% endblock %}
+{% block content %}
+<h1>{{ "✏️ Sửa" if editing else "➕ Thêm" }} {{ res.title | lower }}{% if editing %} #{{ editing.id }}{% endif %}</h1>
+
+<form class="form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for field in res.fields %}
+  <label>
+    <span>{{ field.label }}{% if field.get("required", true) %} *{% endif %}</span>
+    {% if field.get("kind") == "fk" %}
+      <select name="{{ field.name }}" required>
+        <option value="">— Chọn {{ field.label | lower }} —</option>
+        {% for obj_id, label in field.fk() %}
+          <option value="{{ obj_id }}" {% if values[field.name] == obj_id | string %}selected{% endif %}>
+            {{ obj_id }} - {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    {% elif field.get("kind") == "choice" %}
+      <select name="{{ field.name }}">
+        {% for choice in field.choices %}
+          <option value="{{ choice }}" {% if values[field.name] == choice %}selected{% endif %}>{{ choice }}</option>
+        {% endfor %}
+      </select>
+    {% elif field.get("kind") == "password" %}
+      <input type="password" name="{{ field.name }}" value="{{ values[field.name] }}" required>
+    {% elif field.get("kind") in ("int", "decimal") %}
+      <input type="number" min="0" step="1" name="{{ field.name }}" value="{{ values[field.name] }}"
+             {% if field.get("required", true) %}required{% endif %}>
+    {% else %}
+      <input type="text" name="{{ field.name }}" value="{{ values[field.name] }}"
+             {% if field.get("required", true) %}required{% endif %}>
+    {% endif %}
+  </label>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="btn primary" type="submit">{{ "Cập nhật" if editing else "Thêm mới" }}</button>
+    <a class="btn" href="{{ url_for('list_items', resource=resource) }}">Quay lại</a>
+  </div>
+</form>
+{% endblock %}

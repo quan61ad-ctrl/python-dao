@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quan Store{% endblock %} — Python Web</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="logo" href="{{ url_for('dashboard') }}">🧥 QUAN STORE</a>
+    <p class="tagline">Thời trang &amp; phụ kiện<br>Quản lý bằng DAO tự viết</p>
+    <nav>
+      <a href="{{ url_for('dashboard') }}">🏠 Tổng quan</a>
+      {% for key, res in resources.items() %}
+        <a href="{{ url_for('list_items', resource=key) }}">{{ res.icon }} {{ res.title }}</a>
+      {% endfor %}
+      <a class="btn-nav" href="{{ url_for('checkout') }}">🛍️ Tạo đơn hàng</a>
+    </nav>
+    <p class="side-foot">Flask + HTML/CSS<br>Không ORM • DB: {{ db_engine }}</p>
+  </aside>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
